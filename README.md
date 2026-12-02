@@ -164,7 +164,7 @@ add_action(
 List configs also accept:
 
 - `hideDefaultNewButton`: Hide the shell Add New button when a domain provides its own header actions.
-- `menuParent`: Register and highlight the list under another admin menu, such as `edit.php?post_type=campaign`.
+- `menuParent`: Register and highlight the list under another admin menu, such as `edit.php?post_type=campaign`. A top-level menu page slug, such as `prc-nexus-trending-news`, also works: the list is served from `admin.php?page=<pageSlug>`. Add that top-level page before `admin_menu` priority 10, because WordPress names the submenu's page hook from its parent.
 - `menuAfter`: Submenu slug to place this list's menu item directly after, such as `post-new.php?post_type=prc_email_txn`. The item stays where WordPress put it when the slug is missing.
 - `newUrl`: Override the default `post-new.php` URL. Set it to an empty string to remove the default button.
 - `restPath`: Use a domain-owned REST list endpoint.

@@ -82,6 +82,10 @@ class Post_List {
 		$post_type = (string) ( $config['postType'] ?? 'post' );
 		$page_slug = (string) ( $config['pageSlug'] ?? '' );
 		$parent    = self::get_parent_slug( $post_type, $config );
+		// A top-level menu page slug is not a file; WordPress serves its submenus from admin.php.
+		if ( ! str_contains( $parent, '.php' ) ) {
+			return admin_url( 'admin.php?page=' . $page_slug );
+		}
 		$separator = str_contains( $parent, '?' ) ? '&' : '?';
 
 		return admin_url( $parent . $separator . 'page=' . $page_slug );
