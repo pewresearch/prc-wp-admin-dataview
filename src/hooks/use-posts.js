@@ -10,11 +10,21 @@ import { addQueryArgs } from '@wordpress/url';
  * Internal Dependencies
  */
 import { decodeRowText } from '../utils/decode-row-text';
+import { toRestError } from '../utils/rest-error';
 import { viewToQueryArgs } from '../utils/view-to-query-args';
 
 const DEFAULT_REST_PATH = '/prc-api/v3/wp-admin-dataview/list';
 
-export default function usePosts(view, postType, restPath) {
+/**
+ * List rows for a DataViews view.
+ *
+ * @param {Object} view       DataViews view.
+ * @param {string} postType   List id.
+ * @param {string} restPath   List endpoint.
+ * @param {string} restMethod `POST` sends the arguments as a JSON body, which
+ *                            keeps search terms out of URLs and access logs.
+ */
+export default function usePosts(view, postType, restPath, restMethod = 'GET') {
 	const [posts, setPosts] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState(null);
@@ -32,7 +42,8 @@ export default function usePosts(view, postType, restPath) {
 		viewToQueryArgs(view, postType),
 		{ view, postType, restPath: resolvedRestPath }
 	);
-	const queryKey = JSON.stringify({ path: resolvedRestPath, args });
+	const method = restMethod === 'POST' ? 'POST' : 'GET';
+	const queryKey = JSON.stringify({ path: resolvedRestPath, args, method });
 
 	useEffect(() => {
 		if (abortRef.current) {
@@ -44,10 +55,17 @@ export default function usePosts(view, postType, restPath) {
 		setIsLoading(true);
 		setError(null);
 
-		const { path, args: requestArgs } = JSON.parse(queryKey);
-		const requestPath = addQueryArgs(path, requestArgs);
+		const {
+			path,
+			args: requestArgs,
+			method: requestMethod,
+		} = JSON.parse(queryKey);
+		const request =
+			requestMethod === 'POST'
+				? { path, method: 'POST', data: requestArgs }
+				: { path: addQueryArgs(path, requestArgs) };
 
-		apiFetch({ path: requestPath, signal: controller.signal, parse: false })
+		apiFetch({ ...request, signal: controller.signal, parse: false })
 			.then(async (response) => {
 				const total = parseInt(
 					response.headers.get('X-WP-Total') || '0',
@@ -61,9 +79,13 @@ export default function usePosts(view, postType, restPath) {
 				setPosts(Array.isArray(data) ? data.map(decodeRowText) : []);
 				setPaginationInfo({ totalItems: total, totalPages });
 			})
-			.catch((err) => {
-				if (err.name !== 'AbortError') {
-					setError(err);
+			.catch(async (err) => {
+				if (err?.name === 'AbortError') {
+					return;
+				}
+				const normalized = await toRestError(err);
+				if (!controller.signal.aborted) {
+					setError(normalized);
 					setPosts([]);
 				}
 			})

@@ -247,10 +247,11 @@ class REST_Controller {
 	 */
 	public function list_permission( WP_REST_Request $request ): bool {
 		$post_type = sanitize_key( (string) $request->get_param( 'post_type' ) );
-		if ( null === $this->lists->get( $post_type ) ) {
+		$config    = $this->lists->get( $post_type );
+		if ( null === $config ) {
 			return false;
 		}
-		return current_user_can( self::get_capability( $post_type ) );
+		return current_user_can( List_Registry::capability( $config ) );
 	}
 
 	/**

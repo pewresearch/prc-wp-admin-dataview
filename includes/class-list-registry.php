@@ -112,6 +112,19 @@ class List_Registry {
 	}
 
 	/**
+	 * Capability for a list: the configured `capability`, else the post type's `edit_posts`.
+	 *
+	 * @param array<string, mixed> $config List config.
+	 * @return string
+	 */
+	public static function capability( array $config ): string {
+		if ( ! empty( $config['capability'] ) && is_string( $config['capability'] ) ) {
+			return $config['capability'];
+		}
+		return REST_Controller::get_capability( (string) ( $config['postType'] ?? '' ) );
+	}
+
+	/**
 	 * Get a list config by post type.
 	 *
 	 * @param string $post_type Post type slug.

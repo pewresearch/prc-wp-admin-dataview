@@ -12,7 +12,7 @@ assets by path [1m[32m./*.css[39m[22m 186 KiB
   asset [1m[32m./style-index-rtl.css[39m[22m 92.8 KiB [1m[32m[emitted][39m[22m (name: ./style-index) (id hint: style)
   asset [1m[32m./style-index.css[39m[22m 92.8 KiB [1m[32m[emitted][39m[22m (name: ./style-index) (id hint: style)
 Entrypoint [1mindex[39m[22m [1m[33m[big][39m[22m 2.44 MiB = [1m[32m./style-index.css[39m[22m 92.8 KiB [1m[32m./style-index-rtl.css[39m[22m 92.8 KiB [1m[32mindex.js[39m[22m 2.26 MiB [1m[32mindex.asset.php[39m[22m 413 bytes
-orphan modules 10.5 MiB (javascript) 937 bytes (runtime) [1m[33m[orphan][39m[22m 4147 modules
+orphan modules 10.5 MiB (javascript) 937 bytes (runtime) [1m[33m[orphan][39m[22m 4149 modules
 runtime modules 4.53 KiB 8 modules
 built modules 5.17 MiB (javascript) 92.8 KiB (css/mini-extract) [1m[33m[built][39m[22m
   cacheable modules 25 KiB (javascript) 92.8 KiB (css/mini-extract)
@@ -20,7 +20,7 @@ built modules 5.17 MiB (javascript) 92.8 KiB (css/mini-extract) [1m[33m[built]
       modules by path [1m../../node_modules/use-sync-external-store/shim/*.js[39m[22m 496 bytes 2 modules
       modules by path [1m../../node_modules/use-sync-external-store/cjs/[39m[22m 4.54 KiB 2 modules
     + 6 modules
-  [1m./src/index.js + 1222 modules[39m[22m 5.14 MiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
+  [1m./src/index.js + 1224 modules[39m[22m 5.15 MiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   [1mexternal "React"[39m[22m 42 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
   [1mexternal "ReactDOM"[39m[22m 42 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
 
@@ -42,7 +42,7 @@ Entrypoints:
 You can limit the size of your bundles by using import() or require.ensure to lazy load some parts of your application.
 For more info visit https://webpack.js.org/guides/code-splitting/[39m[22m
 
-webpack 5.106.2 compiled with [1m[33m3 warnings[39m[22m in 115938 ms
+webpack 5.106.2 compiled with [1m[33m3 warnings[39m[22m in 104091 ms
 Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
   npx update-browserslist-db@latest
   Why you should do it regularly: https://github.com/browserslist/update-db#readme
@@ -51,4 +51,4 @@ asset [1m[32mindex.asset.php[39m[22m 157 bytes [1m[32m[emitted][39m[22m 
 Entrypoint [1mindex[39m[22m 1.6 KiB = [1m[32mindex.js[39m[22m 1.44 KiB [1m[32mindex.asset.php[39m[22m 157 bytes
 orphan modules 2.58 KiB [1m[33m[orphan][39m[22m 8 modules
 [1m./src/settings/index.tsx + 8 modules[39m[22m 2.73 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
-webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 2600 ms
+webpack 5.106.2 compiled [1m[32msuccessfully[39m[22m in 2784 ms

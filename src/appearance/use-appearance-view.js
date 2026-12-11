@@ -13,6 +13,7 @@ import {
 	removeLayoutFromUrl,
 	urlHasFilterParams,
 } from '../utils/filter-url-sync';
+import filterView from './filter-view';
 import {
 	appearanceDocumentsEqual,
 	createAppearanceSession,
@@ -60,25 +61,29 @@ export default function useAppearanceView({
 			layouts,
 		});
 
+		let initial = created;
 		const urlLayout = parseLayoutFromSearch(
 			window.location.search,
 			layouts
 		);
-		if (!urlLayout || urlLayout === created.view.type) {
-			return created;
+		if (urlLayout && urlLayout !== created.view.type) {
+			// Same transition as picking the layout from the DataViews menu.
+			const { layout, ...viewWithoutLayout } = created.view;
+			const result = transitionAppearanceSession(created, {
+				...viewWithoutLayout,
+				type: urlLayout,
+				...layouts[urlLayout],
+			});
+			if (Object.prototype.hasOwnProperty.call(result, 'save')) {
+				writeAppearanceDocument(postType, result.save);
+			}
+			initial = result.session;
 		}
 
-		// Same transition as picking the layout from the DataViews menu.
-		const { layout, ...viewWithoutLayout } = created.view;
-		const result = transitionAppearanceSession(created, {
-			...viewWithoutLayout,
-			type: urlLayout,
-			...layouts[urlLayout],
-		});
-		if (Object.prototype.hasOwnProperty.call(result, 'save')) {
-			writeAppearanceDocument(postType, result.save);
-		}
-		return result.session;
+		const initialView = filterView(initial.view, null, postType);
+		return initialView === initial.view
+			? initial
+			: transitionAppearanceSession(initial, initialView).session;
 	});
 
 	useEffect(() => {
@@ -88,9 +93,13 @@ export default function useAppearanceView({
 	const onChangeView = useCallback(
 		(nextViewOrUpdater) => {
 			setSession((current) => {
+				const proposed =
+					typeof nextViewOrUpdater === 'function'
+						? nextViewOrUpdater(current.view)
+						: nextViewOrUpdater;
 				const result = transitionAppearanceSession(
 					current,
-					nextViewOrUpdater
+					filterView(proposed, current.view, postType)
 				);
 				if (Object.prototype.hasOwnProperty.call(result, 'save')) {
 					writeAppearanceDocument(postType, result.save);

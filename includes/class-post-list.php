@@ -134,7 +134,7 @@ class Post_List {
 				self::get_parent_slug( $post_type, $config ),
 				$page_title,
 				$menu_title,
-				self::get_capability( $post_type ),
+				List_Registry::capability( $config ),
 				$page_slug,
 				array( $this, 'render_admin_page' )
 			);

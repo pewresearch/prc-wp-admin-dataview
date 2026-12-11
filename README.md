@@ -58,13 +58,14 @@ Constants live on `PRC\Platform\Wp_Admin_Dataview\Provider_Registry`.
 
 ### JS hooks
 
-| Hook                                      | Signature                                               | Purpose                                                  |
-| ----------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------- |
-| `prcWpAdminDataview.fields`               | `(fields, { postType, config }) => fields`              | Add / edit DataViews field defs                          |
-| `prcWpAdminDataview.actions`              | `(actions, { postType, config, onRefresh }) => actions` | Add or remap row actions. Do not replace the array.      |
-| `prcWpAdminDataview.defaultVisibleFields` | `(fields, boot) => fields`                              | Set the initial visible field IDs                        |
-| `prcWpAdminDataview.pageDescription`      | `(description, boot) => ReactNode`                      | Add content below the page title                         |
-| `prcWpAdminDataview.restQuery`            | `(args, { view, postType, restPath }) => args`          | Map domain field IDs and sorting to REST query arguments |
+| Hook                                      | Signature                                               | Purpose                                                                                                              |
+| ----------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `prcWpAdminDataview.fields`               | `(fields, { postType, config }) => fields`              | Add / edit DataViews field defs                                                                                      |
+| `prcWpAdminDataview.actions`              | `(actions, { postType, config, onRefresh }) => actions` | Add or remap row actions. Do not replace the array.                                                                  |
+| `prcWpAdminDataview.defaultVisibleFields` | `(fields, boot) => fields`                              | Set the initial visible field IDs                                                                                    |
+| `prcWpAdminDataview.pageDescription`      | `(description, boot) => ReactNode`                      | Add content below the page title                                                                                     |
+| `prcWpAdminDataview.restQuery`            | `(args, { view, postType, restPath }) => args`          | Map domain field IDs and sorting to REST query arguments                                                             |
+| `prcWpAdminDataview.view`                 | `(view, { previousView, postType }) => view`            | Adjust a view before it applies (`previousView` is null on first load). Return the same object when nothing changes. |
 
 `prcWpAdminDataview.actions` **adds or remaps** incoming shell actions (quiz remaps labels; email drops View on transactional lists). The shell already ships Duplicate after Edit. **Do not replace** the array. Replacing discards shell Edit (real link), Duplicate, View, Trash (bulk + notices), and later shared actions.
 

@@ -37,6 +37,7 @@ import {
 	urlHasFilterParams,
 } from '../utils/filter-url-sync';
 import { isCollectionList } from '../utils/list-kind';
+import { formatRestError } from '../utils/rest-error';
 import { getEditableFields } from '../utils/simple-edit-fields';
 import BulkEditModal from './bulk-edit-modal';
 
@@ -187,7 +188,8 @@ export default function PostsDataViews({
 	const { posts, isLoading, error, paginationInfo, refresh } = usePosts(
 		view,
 		postType,
-		restPath
+		restPath,
+		config?.restMethod
 	);
 	const isCollection = isCollectionList();
 	const editorsByPostId = usePresenceEditorsByPost(
@@ -314,8 +316,13 @@ export default function PostsDataViews({
 	if (error) {
 		return (
 			<p>
-				{error.message ||
-					'Could not load the list. Check your permissions and try again.'}
+				{formatRestError(
+					error,
+					__(
+						'Could not load the list. Check your permissions and try again.',
+						'prc-wp-admin-dataview'
+					)
+				)}
 			</p>
 		);
 	}
