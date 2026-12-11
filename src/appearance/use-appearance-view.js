@@ -1,14 +1,18 @@
 /**
  * WordPress Dependencies
  */
-import { useCallback, useState } from '@wordpress/element';
+import { useCallback, useEffect, useState } from '@wordpress/element';
 
 /**
  * Internal Dependencies
  */
-import { getDefaultView } from '../components/dataviews';
+import { getDefaultLayouts, getDefaultView } from '../components/dataviews';
 import { getFieldCapabilities } from '../fields';
-import { urlHasFilterParams } from '../utils/filter-url-sync';
+import {
+	parseLayoutFromSearch,
+	removeLayoutFromUrl,
+	urlHasFilterParams,
+} from '../utils/filter-url-sync';
 import {
 	appearanceDocumentsEqual,
 	createAppearanceSession,
@@ -46,14 +50,40 @@ export default function useAppearanceView({
 			writeAppearanceDocument(postType, resolved);
 		}
 
-		return createAppearanceSession({
+		const layouts = getDefaultLayouts(config);
+		const created = createAppearanceSession({
 			defaultsView: getDefaultView(postType),
 			capabilities: getFieldCapabilities({ postType, config }),
 			stored: resolved,
 			urlOwnsFilters: urlHasFilterParams(window.location.search),
 			defaultFilters: getProviderDefaultFilters(),
+			layouts,
 		});
+
+		const urlLayout = parseLayoutFromSearch(
+			window.location.search,
+			layouts
+		);
+		if (!urlLayout || urlLayout === created.view.type) {
+			return created;
+		}
+
+		// Same transition as picking the layout from the DataViews menu.
+		const { layout, ...viewWithoutLayout } = created.view;
+		const result = transitionAppearanceSession(created, {
+			...viewWithoutLayout,
+			type: urlLayout,
+			...layouts[urlLayout],
+		});
+		if (Object.prototype.hasOwnProperty.call(result, 'save')) {
+			writeAppearanceDocument(postType, result.save);
+		}
+		return result.session;
 	});
+
+	useEffect(() => {
+		removeLayoutFromUrl();
+	}, []);
 
 	const onChangeView = useCallback(
 		(nextViewOrUpdater) => {

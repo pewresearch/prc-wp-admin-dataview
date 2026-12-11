@@ -59,6 +59,8 @@ class List_Registry {
 			)
 		);
 
+		$merged['activity'] = self::normalize_activity( $config['activity'] ?? false );
+
 		if ( self::KIND_COLLECTION === $kind ) {
 			$merged['duplicate']            = Duplicate_Args::normalize( array( 'enabled' => false ) );
 			$merged['newUrl']               = '';
@@ -74,6 +76,29 @@ class List_Registry {
 		if ( function_exists( 'add_post_type_support' ) ) {
 			add_post_type_support( $post_type, 'prc-wp-admin-dataview' );
 		}
+	}
+
+	/**
+	 * Normalize the activity layout opt-in.
+	 *
+	 * `true` turns the layout on. An array turns it on and may name a
+	 * `descriptionField` shown under each item title.
+	 *
+	 * @param mixed $raw Raw `activity` config.
+	 * @return array{descriptionField: string}|false
+	 */
+	public static function normalize_activity( $raw ) {
+		if ( true === $raw ) {
+			return array( 'descriptionField' => '' );
+		}
+		if ( ! is_array( $raw ) ) {
+			return false;
+		}
+
+		$description_field = $raw['descriptionField'] ?? '';
+		return array(
+			'descriptionField' => is_string( $description_field ) ? $description_field : '',
+		);
 	}
 
 	/**

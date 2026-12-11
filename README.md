@@ -163,6 +163,7 @@ add_action(
 
 List configs also accept:
 
+- `activity`: Offer the DataViews Activity layout. Use `true`, or `array( 'descriptionField' => '<field id>' )` to show that field under each item title. Off by default. Turn it on for lists that read as a timeline (date, author, status), such as All Posts and email Campaigns. The layout shows every visible field inline and moves primary actions into the item menu. Users pick it from the Layout menu, or a link opens it with `layout=activity`. A saved layout that a list no longer offers falls back to the default.
 - `hideDefaultNewButton`: Hide the shell Add New button when a domain provides its own header actions.
 - `menuParent`: Register and highlight the list under another admin menu, such as `edit.php?post_type=campaign`. A top-level menu page slug, such as `prc-nexus-trending-news`, also works: the list is served from `admin.php?page=<pageSlug>`. Add that top-level page before `admin_menu` priority 10, because WordPress names the submenu's page hook from its parent.
 - `menuAfter`: Submenu slug to place this list's menu item directly after, such as `post-new.php?post_type=prc_email_txn`. The item stays where WordPress put it when the slug is missing.
@@ -218,9 +219,96 @@ A collection differs from a post-type list:
 
 A page-extra modal can reload the list without a full page reload by dispatching `window.dispatchEvent( new CustomEvent( 'prcWpAdminDataview.refresh' ) )`. This works on every list, not only on collections.
 
+## Declaring fields in PHP
+
+Declare a list's field metadata once in PHP. Hook `prc_wp_admin_dataview_register_fields` (`Provider_Registry::ACTION_REGISTER_FIELDS`). The action passes an `Entity_Fields_Bridge`:
+
+```php
+add_action(
+	'prc_wp_admin_dataview_register_fields',
+	function ( $fields ) {
+		$fields->register(
+			'prc-quiz-builder',
+			'quiz',
+			array(
+				array(
+					'id'       => 'quizType',
+					'type'     => 'text',
+					'label'    => __( 'Quiz type', 'prc-quiz-builder' ),
+					'elements' => array(
+						array(
+							'value' => 'personality',
+							'label' => __( 'Personality', 'prc-quiz-builder' ),
+						),
+					),
+					'filterBy' => array(
+						'operators' => array( 'isAny' ),
+						'isPrimary' => true,
+					),
+					'readOnly' => true,
+				),
+			),
+			'@prc/quiz-builder/admin-dataview-fields'
+		);
+	}
+);
+```
+
+`register( string $origin, string $list_id, array $fields, ?string $script_module = null )` returns the ids it registered:
+
+- `$origin` is your plugin slug.
+- `$list_id` is the list's `postType` (a post type or a collection id).
+- `$fields` holds the plain-data part of DataViews fields (`id`, `type`, `label`, `elements`, `filterBy`, `readOnly`, `enableSorting`, `isValid`). Each definition needs an `id`. The first registration of an id wins.
+- `$script_module` is the optional id of a script module with the JS parts of these fields.
+
+When the WordPress Entity Fields API is available (WordPress 7.2, Gutenberg 24.3 and later), the bridge calls `wp_register_entity_fields()` with the `prcAdminList` kind. Otherwise it keeps its own registry with the same rules. The shell reads the fields when the list page renders and inlines them as `window.prcWpAdminDataview.entityFields = { fields, modules: [ { id, fields } ] }`. Do not read the registry on `init`. Core refuses reads before `init` completes and freezes the registry once read.
+
+`getFields()` merges the declared fields onto the shell fields. A field with a shell id (`status`, `author`) merges onto that field. Any other field is appended. The `prcWpAdminDataview.fields` filter still runs last. A declared field is hidden until you add its id with `prcWpAdminDataview.defaultVisibleFields`.
+
+Do not put user lists, counts, or secrets in `elements`. `GET /wp/v2/entity-fields?kind=prcAdminList` shows every registered definition to any user with `edit_posts`. Send those values through `prc_wp_admin_dataview_localize` and read them in a JS part.
+
+### Field modules
+
+A field module is a script module. Its default export maps field ids to the JS parts of those fields:
+
+```js
+export default {
+	quizType: { render: ({ item }) => <QuizTypeBadge type={item.quizType} /> },
+};
+```
+
+The shell imports every module before the list renders. It merges `default[fieldId]` onto the fields that the module was registered with, in registration order. When a module fails to load, the shell skips it and its fields keep their PHP data.
+
+Build the module with the root `field-modules.js` helper. Add a `webpack.fields.config.js` to your plugin:
+
+```js
+const path = require('path');
+const fieldModulesConfig = require('../../field-modules');
+
+module.exports = fieldModulesConfig({
+	entry: { index: path.resolve(__dirname, 'src/admin-dataview/fields.jsx') },
+	outputPath: path.resolve(__dirname, 'build/admin-dataview-fields'),
+});
+```
+
+Run it after the main build, for example `wp-scripts build && wp-scripts build --config webpack.fields.config.js`. The main build empties `build/`, and the field build empties `outputPath`. The output is an ES module that reads `@wordpress/*` and `@prc/*` packages from `window` globals. Import only packages whose scripts the shell or your provider script already loads.
+
+Register the module on `init` with the id you passed to `register()`:
+
+```php
+wp_register_script_module(
+	'@prc/quiz-builder/admin-dataview-fields',
+	plugins_url( 'build/admin-dataview-fields/index.js', __FILE__ ),
+	array(),
+	filemtime( __DIR__ . '/build/admin-dataview-fields/index.js' )
+);
+```
+
+The shell adds the list's modules to the `prc-wp-admin-dataview` script as dynamic `module_dependencies`. That puts them in the import map on the Boot page and on the classic fallback.
+
 ## Host alignment
 
-Owned plugins pin `@wordpress/dataviews` to the host Gutenberg components major. Today that is `18.1.0` against Gutenberg `23.9.0` (`@wordpress/components` 40). Root `package.json` also pins `@wordpress/ui` to `0.21.0` and `@base-ui/react` to `1.8.0` (the copies DataViews 18.1 / `@wordpress/dataviews/wp` need) and overrides the hoisted copies so webpack does not resolve older nested installs. Run `npm run check:dataviews-host` before bumping either side. List and settings screens declare a `wp-theme` style dependency so `--wpds-*` tokens load with DataViews CSS. Webpack bundles `@wordpress/kebab-case` because that package does not register a `wp-kebab-case` classic script on Gutenberg 23.9 or WordPress 7.1.
+Owned plugins pin `@wordpress/dataviews` to the host Gutenberg components major. Today that is `22.1.0` against Gutenberg `24.5.0` (`@wordpress/components` 45). Root `package.json` also pins `@wordpress/ui` to `0.27.0` and `@base-ui/react` to `1.9.0` (the copies DataViews 22.1 / `@wordpress/dataviews/wp` need) and overrides the hoisted copies so webpack does not resolve older nested installs. Run `npm run check:dataviews-host` before bumping either side. List and settings screens declare a `wp-theme` style dependency so `--wpds-*` tokens load with DataViews CSS. Webpack bundles `@wordpress/kebab-case` and `@wordpress/react-inert-value` because neither registers a classic script on Gutenberg 24.5 or WordPress 7.1.
 
 ## Build
 

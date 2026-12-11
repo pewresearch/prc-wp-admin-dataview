@@ -434,12 +434,23 @@ class Post_List {
 			);
 		}
 
+		$field_modules = array_map(
+			static fn( array $module ): array => array(
+				'id'     => $module['id'],
+				'import' => 'dynamic',
+			),
+			Entity_Fields_Bridge::get_modules( (string) $config['postType'] )
+		);
+
 		wp_enqueue_script(
 			self::SCRIPT_HANDLE,
 			plugins_url( 'build/index.js', PRC_WP_ADMIN_DATAVIEW_FILE ),
 			$dependencies,
 			$version,
-			true
+			array(
+				'in_footer'           => true,
+				'module_dependencies' => $field_modules,
+			)
 		);
 
 		$style_path = PRC_WP_ADMIN_DATAVIEW_DIR . '/build/style-index.css';
@@ -537,6 +548,7 @@ class Post_List {
 			'supportsParentFamily' => Parent_Post_Provider::supports_parent_family( $post_type ),
 			'canPublish'         => $can_publish,
 			'authors'            => self::get_author_options( $post_type ),
+			'entityFields'       => Entity_Fields_Bridge::for_client( $post_type ),
 			// Status filter options for DataViews; domain providers may override via FILTER_LOCALIZE.
 			'statuses'           => array(
 				array(
@@ -631,6 +643,7 @@ class Post_List {
 			'supportsParentFamily' => false,
 			'canPublish'           => false,
 			'authors'              => array(),
+			'entityFields'         => Entity_Fields_Bridge::for_client( $list_id ),
 			'statuses'             => array(),
 			'config'               => array_merge(
 				$config,

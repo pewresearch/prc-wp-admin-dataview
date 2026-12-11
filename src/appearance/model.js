@@ -1,11 +1,13 @@
 import { filtersEqual } from '../components/saved-filters/helpers.js';
 import { ensureFilteredFieldsVisible } from '../utils/ensure-filtered-fields-visible.js';
+import { normalizeFilterOperator } from '../utils/filter-operators.js';
 
 const DENSITIES = new Set(['compact', 'balanced', 'comfortable']);
 const LAYOUTS = {
 	table: { persistPreviewSize: false, showMedia: false },
 	grid: { persistPreviewSize: true, showMedia: true },
 	list: { persistPreviewSize: false, showMedia: true },
+	activity: { persistPreviewSize: false, showMedia: true },
 };
 const MODES = new Set(Object.keys(LAYOUTS));
 const ROWS_PER_PAGE = [10, 20, 50, 100];
@@ -15,7 +17,6 @@ const FILTER_OPERATORS = new Set([
 	'isAny',
 	'isNone',
 	'isAll',
-	'isNotAll',
 	'lessThan',
 	'greaterThan',
 	'lessThanOrEqual',
@@ -102,6 +103,7 @@ export function parseAppearanceDocument(raw, capabilities) {
  * @param {*}       options.stored         Localized appearance document.
  * @param {boolean} options.urlOwnsFilters Whether the URL supplied this visit's filters.
  * @param {Array}   options.defaultFilters Provider baseline filters (not URL-hydrated).
+ * @param {Object}  [options.layouts]      DataViews `defaultLayouts` for this list. Omitted means every mode.
  * @return {Object} Appearance session.
  */
 export function createAppearanceSession({
@@ -110,11 +112,16 @@ export function createAppearanceSession({
 	stored,
 	urlOwnsFilters = false,
 	defaultFilters = [],
+	layouts,
 }) {
 	const defaults = appearanceFromView(defaultsView, capabilities);
 	const document = parseAppearanceDocument(stored, capabilities);
 	const durable = applyDocument(defaults, document);
-	const projected = projectRestoredView(defaultsView, durable);
+	// DataViews renders nothing for a view type missing from defaultLayouts.
+	if (layouts && !isPlainObject(layouts[durable.mode])) {
+		durable.mode = defaults.mode;
+	}
+	const projected = projectRestoredView(defaultsView, durable, layouts);
 	const view = ensureFilteredFieldsVisible(
 		!urlOwnsFilters && durable.filters !== undefined
 			? {
@@ -340,11 +347,14 @@ function overlayClassicStatus(storedFilters, projectedFilters) {
 	];
 }
 
-function projectRestoredView(baseView, durable) {
-	return {
-		...projectView(baseView, durable),
-		showMedia: LAYOUTS[durable.mode].showMedia,
-	};
+function projectRestoredView(baseView, durable, layouts) {
+	const projected = projectView(baseView, durable);
+	if (!layouts) {
+		return { ...projected, showMedia: LAYOUTS[durable.mode].showMedia };
+	}
+
+	const { layout, ...settings } = layouts[durable.mode];
+	return { ...projected, ...settings, layout: projected.layout };
 }
 
 function projectView(baseView, durable) {
@@ -502,7 +512,10 @@ function parseFilters(raw, capabilities) {
 			continue;
 		}
 		const field = typeof item.field === 'string' ? item.field : '';
-		const operator = typeof item.operator === 'string' ? item.operator : '';
+		const operator =
+			typeof item.operator === 'string'
+				? normalizeFilterOperator(item.operator)
+				: '';
 		if (
 			field === '' ||
 			!FILTER_OPERATORS.has(operator) ||

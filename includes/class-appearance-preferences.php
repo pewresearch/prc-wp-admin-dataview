@@ -17,13 +17,16 @@ class Appearance_Preferences {
 	public const VERSION         = 1;
 
 	private const LAYOUTS = array(
-		'table' => array(
+		'table'    => array(
 			'persist_preview_size' => false,
 		),
-		'grid'  => array(
+		'grid'     => array(
 			'persist_preview_size' => true,
 		),
-		'list'  => array(
+		'list'     => array(
+			'persist_preview_size' => false,
+		),
+		'activity' => array(
 			'persist_preview_size' => false,
 		),
 	);

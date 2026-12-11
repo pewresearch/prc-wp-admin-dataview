@@ -20,6 +20,7 @@ class Provider_Registry {
 	public const FILTER_TAXONOMY_FIELDS = 'prc_wp_admin_dataview_taxonomy_fields';
 	public const FILTER_HIDE_NEW_BUTTON = 'prc_wp_admin_dataview_hide_new_button';
 	public const ACTION_DUPLICATED      = 'prc_wp_admin_dataview_duplicated';
+	public const ACTION_REGISTER_FIELDS = 'prc_wp_admin_dataview_register_fields';
 
 	/**
 	 * Filter names consumed by the shell.

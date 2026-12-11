@@ -4,7 +4,6 @@
 import apiFetch from '@wordpress/api-fetch';
 import {
 	Button,
-	Icon,
 	__experimentalText as Text,
 	__experimentalVStack as VStack,
 } from '@wordpress/components';
@@ -32,95 +31,6 @@ const DELETE_PERMANENTLY_LABEL = __(
 	'Delete permanently',
 	'prc-wp-admin-dataview'
 );
-
-/**
- * Dual label: text for the more-menu, icon for primary/bulk toolbars.
- * DataViews 17.2 still renders `label` as Button children and skips `icon`.
- *
- * @param {Object} props
- * @param {string} props.text
- * @param {Object} props.icon
- * @param {string} props.className
- * @return {Object} The rendered action label.
- */
-function ActionLabel({ text, icon, className }) {
-	return (
-		<span className={className}>
-			<span className={`${className}-text`}>{text}</span>
-			<span className={`${className}-icon`}>
-				<Icon icon={icon} />
-			</span>
-		</span>
-	);
-}
-
-function EditActionLabel({ item }) {
-	const className = 'prc-wp-admin-dataview__edit-action-label';
-	const content = (
-		<>
-			<span className={`${className}-text`}>{EDIT_LABEL}</span>
-			<span className={`${className}-icon`}>
-				<Icon icon={edit} />
-			</span>
-		</>
-	);
-
-	if (!item?.edit_url) {
-		return <span className={className}>{content}</span>;
-	}
-
-	return (
-		<a
-			className={className}
-			href={item.edit_url}
-			onClick={(event) => {
-				event.stopPropagation();
-			}}
-		>
-			{content}
-		</a>
-	);
-}
-
-function DuplicateActionLabel() {
-	return (
-		<ActionLabel
-			text={DUPLICATE_LABEL}
-			icon={copy}
-			className="prc-wp-admin-dataview__duplicate-action-label"
-		/>
-	);
-}
-
-function TrashActionLabel() {
-	return (
-		<ActionLabel
-			text={TRASH_LABEL}
-			icon={trash}
-			className="prc-wp-admin-dataview__trash-action-label"
-		/>
-	);
-}
-
-function RestoreActionLabel() {
-	return (
-		<ActionLabel
-			text={RESTORE_LABEL}
-			icon={undo}
-			className="prc-wp-admin-dataview__restore-action-label"
-		/>
-	);
-}
-
-function DeletePermanentlyActionLabel() {
-	return (
-		<ActionLabel
-			text={DELETE_PERMANENTLY_LABEL}
-			icon={trash}
-			className="prc-wp-admin-dataview__delete-permanently-action-label"
-		/>
-	);
-}
 
 const REST_BASES = {
 	post: 'posts',
@@ -395,7 +305,7 @@ export default function getActions({
 	const baseActions = [
 		{
 			id: 'edit',
-			label: ([item]) => <EditActionLabel item={item} />,
+			label: EDIT_LABEL,
 			icon: edit,
 			isPrimary: true,
 			callback: ([item]) => {
@@ -407,7 +317,7 @@ export default function getActions({
 		},
 		{
 			id: 'duplicate',
-			label: () => <DuplicateActionLabel />,
+			label: DUPLICATE_LABEL,
 			icon: copy,
 			isPrimary: true,
 			supportsBulk: true,
@@ -458,7 +368,7 @@ export default function getActions({
 		},
 		{
 			id: 'trash',
-			label: () => <TrashActionLabel />,
+			label: TRASH_LABEL,
 			icon: trash,
 			modalHeader: TRASH_LABEL,
 			isDestructive: true,
@@ -475,7 +385,7 @@ export default function getActions({
 		},
 		{
 			id: 'restore',
-			label: () => <RestoreActionLabel />,
+			label: RESTORE_LABEL,
 			icon: undo,
 			isPrimary: true,
 			supportsBulk: true,
@@ -491,7 +401,7 @@ export default function getActions({
 		},
 		{
 			id: 'deletePermanently',
-			label: () => <DeletePermanentlyActionLabel />,
+			label: DELETE_PERMANENTLY_LABEL,
 			icon: trash,
 			modalHeader: DELETE_PERMANENTLY_LABEL,
 			isDestructive: true,

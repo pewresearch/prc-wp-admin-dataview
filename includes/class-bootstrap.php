@@ -60,6 +60,7 @@ class Bootstrap {
 		$this->loader = new Loader();
 
 		require_once plugin_dir_path( __DIR__ ) . '/includes/class-provider-registry.php';
+		require_once plugin_dir_path( __DIR__ ) . '/includes/class-entity-fields-bridge.php';
 		require_once plugin_dir_path( __DIR__ ) . '/includes/class-duplicate-args.php';
 		require_once plugin_dir_path( __DIR__ ) . '/includes/class-list-registry.php';
 		require_once plugin_dir_path( __DIR__ ) . '/includes/class-post-duplicator.php';
@@ -94,6 +95,7 @@ class Bootstrap {
 
 		$duplicator = new Post_Duplicator( $this->lists );
 
+		Entity_Fields_Bridge::init( $this->get_loader() );
 		new Settings( $this->get_loader(), $this->lists );
 		new REST_Controller( $this->get_loader(), $this->lists, $duplicator );
 		new Date_Query( $this->get_loader() );
@@ -141,6 +143,7 @@ class Bootstrap {
 				'menuTitle' => __( 'All Posts', 'prc-wp-admin-dataview' ),
 				'pageTitle' => __( 'All Posts', 'prc-wp-admin-dataview' ),
 				'duplicate' => $duplicate,
+				'activity'  => true,
 			),
 			array(
 				'postType'  => 'page',

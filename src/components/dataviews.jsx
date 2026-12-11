@@ -81,6 +81,36 @@ const COLLECTION_LAYOUTS = {
 	},
 };
 
+/**
+ * DataViews `defaultLayouts` for a list. Lists opt in to the activity
+ * layout with an `activity` entry in their PHP config.
+ *
+ * @param {Object} config List config.
+ * @return {Object} Layout settings keyed by layout type.
+ */
+export function getDefaultLayouts(config) {
+	const isCollection = isCollectionList();
+	const layouts = isCollection ? COLLECTION_LAYOUTS : DEFAULT_LAYOUTS;
+	const activity = config?.activity;
+	if (!activity || typeof activity !== 'object') {
+		return layouts;
+	}
+
+	const descriptionField =
+		typeof activity.descriptionField === 'string'
+			? activity.descriptionField
+			: '';
+	return {
+		...layouts,
+		activity: {
+			showMedia: !isCollection,
+			mediaField: isCollection ? undefined : 'featuredImage',
+			showDescription: descriptionField !== '',
+			descriptionField: descriptionField || undefined,
+		},
+	};
+}
+
 const DEFAULT_SORT = { field: 'date', direction: 'desc' };
 const COLLECTION_SORT = { field: 'title', direction: 'asc' };
 
@@ -177,6 +207,7 @@ export default function PostsDataViews({
 		() => getFields({ postType, config, onFilterByParent }),
 		[postType, config, onFilterByParent]
 	);
+	const defaultLayouts = useMemo(() => getDefaultLayouts(config), [config]);
 
 	const canPublish = isLocalizedFlag(window?.prcWpAdminDataview?.canPublish);
 	const editableFields = useMemo(
@@ -224,6 +255,20 @@ export default function PostsDataViews({
 			handleBulkEdit,
 			editableFields.length,
 		]
+	);
+	// Activity renders primary actions as a stack of full-width buttons on
+	// every item; keep them in the item menu there.
+	const isActivity = view?.type === 'activity';
+	const layoutActions = useMemo(
+		() =>
+			isActivity
+				? actions.map((action) =>
+						action.isPrimary
+							? { ...action, isPrimary: false }
+							: action
+					)
+				: actions,
+		[actions, isActivity]
 	);
 
 	const renderItemLink = useMemo(
@@ -286,11 +331,9 @@ export default function PostsDataViews({
 					fields={fields}
 					view={view}
 					onChangeView={onChangeView}
-					actions={actions}
+					actions={layoutActions}
 					paginationInfo={paginationInfo}
-					defaultLayouts={
-						isCollection ? COLLECTION_LAYOUTS : DEFAULT_LAYOUTS
-					}
+					defaultLayouts={defaultLayouts}
 					getItemId={(item) => String(item.id)}
 					getItemLevel={
 						postType === 'post' ? getItemLevel : undefined

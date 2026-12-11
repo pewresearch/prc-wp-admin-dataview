@@ -19,6 +19,7 @@ import { StatusDotBadge, STATUS_DOT_COLORS } from '@prc/components';
 /**
  * Internal Dependencies
  */
+import { getEntityFields, mergeFields } from './entity-fields';
 import { usePresenceEditorsContext } from './presence-context';
 import { fetchTaxonomyTerms } from './utils/fetch-taxonomy-terms';
 import { isCollectionList } from './utils/list-kind';
@@ -383,10 +384,14 @@ export default function getFields({ postType, config, onFilterByParent }) {
 	};
 
 	if (isCollectionList()) {
-		return applyFilters('prcWpAdminDataview.fields', [titleField], {
-			postType,
-			config,
-		});
+		return applyFilters(
+			'prcWpAdminDataview.fields',
+			mergeFields([titleField], getEntityFields()),
+			{
+				postType,
+				config,
+			}
+		);
 	}
 
 	const authorElements = getAuthorElements();
@@ -563,8 +568,12 @@ export default function getFields({ postType, config, onFilterByParent }) {
 		getValue: ({ item }) => item.id,
 	});
 
-	return applyFilters('prcWpAdminDataview.fields', baseFields, {
-		postType,
-		config,
-	});
+	return applyFilters(
+		'prcWpAdminDataview.fields',
+		mergeFields(baseFields, getEntityFields()),
+		{
+			postType,
+			config,
+		}
+	);
 }

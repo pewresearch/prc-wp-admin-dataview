@@ -32,7 +32,6 @@ class Saved_Filters {
 		'isAny',
 		'isNone',
 		'isAll',
-		'isNotAll',
 		'lessThan',
 		'greaterThan',
 		'lessThanOrEqual',
@@ -47,6 +46,15 @@ class Saved_Filters {
 		'on',
 		'notOn',
 		'between',
+	);
+
+	/**
+	 * Deprecated DataViews operator names mapped to their replacements.
+	 *
+	 * @var array<string, string>
+	 */
+	private const OPERATOR_ALIASES = array(
+		'isNotAll' => 'isNone',
 	);
 
 	/**
@@ -408,7 +416,7 @@ class Saved_Filters {
 	/**
 	 * Persist the full map for a user.
 	 *
-	 * @param int                                              $user_id User id.
+	 * @param int                                             $user_id User id.
 	 * @param array<string, array<int, array<string, mixed>>> $all     Map.
 	 */
 	public static function write_all_for_user( int $user_id, array $all ): void {
@@ -454,6 +462,7 @@ class Saved_Filters {
 			}
 			$field    = self::sanitize_field_id( $filter['field'] ?? '' );
 			$operator = (string) ( $filter['operator'] ?? '' );
+			$operator = self::OPERATOR_ALIASES[ $operator ] ?? $operator;
 			if ( '' === $field || ! in_array( $operator, self::ALLOWED_OPERATORS, true ) ) {
 				continue;
 			}

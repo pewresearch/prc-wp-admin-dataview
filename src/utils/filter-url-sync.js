@@ -4,9 +4,11 @@
  * Filter values use dvf_<fieldId> (comma-joined, per-segment encoded).
  * Non-default operators use dvop_<fieldId>.
  * Legacy status uses status= and post_status=.
+ * layout= picks a DataViews layout the list offers.
  */
 
 import { hasActiveFilterValue } from './ensure-filtered-fields-visible.js';
+import { normalizeFilterOperator } from './filter-operators.js';
 
 export const RESERVED_URL_KEYS = new Set([
 	'page',
@@ -27,6 +29,7 @@ const PARENT_FAMILY_FIELD = 'parentFamily';
 const DEFAULT_OPERATOR = 'isAny';
 const PARENT_FAMILY_OPERATOR = 'is';
 const BETWEEN_OPERATOR = 'between';
+const LAYOUT_KEY = 'layout';
 
 /**
  * Normalize search input to a URLSearchParams instance.
@@ -176,6 +179,48 @@ export function urlHasFilterParams(search) {
 }
 
 /**
+ * Read the `layout` query arg when the list offers that layout.
+ *
+ * @param {string|URLSearchParams|undefined|null} search  Search input.
+ * @param {Object}                                layouts DataViews `defaultLayouts` for the list.
+ * @return {string} Layout type, or '' when absent or not offered.
+ */
+export function parseLayoutFromSearch(search, layouts) {
+	const layout = getSearchParams(search).get(LAYOUT_KEY) || '';
+	return layout !== '' &&
+		layouts !== null &&
+		typeof layouts === 'object' &&
+		Object.prototype.hasOwnProperty.call(layouts, layout)
+		? layout
+		: '';
+}
+
+/**
+ * Drop the `layout` query arg after it is applied. A stale arg would override
+ * a later Layout menu choice on reload.
+ *
+ * @param {{location?: Location, history?: History}|undefined} options Optional window substitutes for tests.
+ */
+export function removeLayoutFromUrl(options = {}) {
+	const location = options.location || window.location;
+	const historyApi = options.history || window.history;
+	const entries = getRawEntries(location.search);
+	if (!entries.some(([key]) => key === LAYOUT_KEY)) {
+		return;
+	}
+
+	const search = entries
+		.filter(([key]) => key !== LAYOUT_KEY)
+		.map(([key, value]) => `${encodeURIComponent(key)}=${value}`)
+		.join('&');
+	historyApi.replaceState(
+		historyApi.state ?? null,
+		'',
+		location.pathname + (search ? `?${search}` : '') + (location.hash || '')
+	);
+}
+
+/**
  * Parse DataViews filters from a search string or URLSearchParams.
  *
  * @param {string|URLSearchParams|undefined|null} search Search input.
@@ -190,7 +235,10 @@ export function parseFiltersFromSearch(search) {
 		if (key.startsWith(DVOP_PREFIX)) {
 			const fieldId = key.slice(DVOP_PREFIX.length);
 			if (fieldId) {
-				operators.set(fieldId, safeDecode(rawValue));
+				operators.set(
+					fieldId,
+					normalizeFilterOperator(safeDecode(rawValue))
+				);
 			}
 			continue;
 		}
