@@ -97,7 +97,7 @@ class Search_Query {
 	 * Whether this search must stay on MySQL.
 	 *
 	 * Chart documents in the current ES index omit `chart_type` terms, and
-	 * VIP Search does not index most DataViews meta keys. Those searches
+	 * The ElasticPress index omits most DataViews meta keys. Those searches
 	 * return zero hits when ElasticPress integrates.
 	 *
 	 * @param array<string, mixed> $query_args Query args.
@@ -128,7 +128,7 @@ class Search_Query {
 	/**
 	 * Whether the query includes a `meta_query`.
 	 *
-	 * VIP Search only indexes allow-listed meta. Library and shell filters
+	 * ElasticPress only indexes allow-listed meta. Library and shell filters
 	 * (watchers, dataset ZIP, quiz type, form action, email status) are not
 	 * listed, so search stays on MySQL.
 	 *
