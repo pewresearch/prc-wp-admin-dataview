@@ -3,8 +3,9 @@
 	"version": "1.6.1",
 	"description": "DataViews admin list shells for core and shared post types, with a field-provider contract for domain plugins.",
 	"scripts": {
-		"build": "wp-scripts build && wp-scripts build --config webpack.settings.config.js",
+		"build": "wp-scripts build && wp-scripts build --config webpack.settings.config.js && wp-scripts build --config webpack.training.config.js",
 		"build:settings": "wp-scripts build --config webpack.settings.config.js",
+		"build:training": "wp-scripts build --config webpack.training.config.js",
 		"start": "wp-scripts start",
 		"start:settings": "wp-scripts start --config webpack.settings.config.js",
 		"test": "node --test ../../tests/prc-wp-admin-dataview/unit/*.test.js"

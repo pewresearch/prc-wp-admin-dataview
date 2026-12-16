@@ -9,14 +9,14 @@ declare( strict_types=1 );
 
 namespace PRC\Platform\Wp_Admin_Dataview;
 
-use PRC\Platform\Wp_Admin_Tours\Training_Gate;
-use PRC\Platform\Wp_Admin_Tours\Training_Module_Registry;
-use PRC\Platform\Wp_Admin_Tours\Training_Progress;
-use PRC\Platform\Wp_Admin_Tours\Training_Sandbox;
-use function PRC\Platform\Wp_Admin_Tours\is_builder_unlocked;
+use PRC\Platform\Wp_Admin_Training\Training_Gate;
+use PRC\Platform\Wp_Admin_Training\Training_Module_Registry;
+use PRC\Platform\Wp_Admin_Training\Training_Progress;
+use PRC\Platform\Wp_Admin_Training\Training_Sandbox;
+use function PRC\Platform\Wp_Admin_Training\is_builder_unlocked;
 
 /**
- * Soft-depends on prc-wp-admin-tours training modules. A list id (the post
+ * Soft-depends on prc-wp-admin-training training modules. A list id (the post
  * type) is the builder key. A locked user sees a training CTA instead of
  * Add New, and `post-new.php` for that post type starts the training.
  */
@@ -33,10 +33,10 @@ class Builder_Training_Gate {
 	}
 
 	/**
-	 * Whether the prc-wp-admin-tours training API is loaded.
+	 * Whether the prc-wp-admin-training training API is loaded.
 	 */
 	public static function is_available(): bool {
-		return function_exists( '\PRC\Platform\Wp_Admin_Tours\is_builder_unlocked' )
+		return function_exists( '\PRC\Platform\Wp_Admin_Training\is_builder_unlocked' )
 			&& class_exists( Training_Gate::class )
 			&& class_exists( Training_Module_Registry::class )
 			&& class_exists( Training_Progress::class )
@@ -47,7 +47,7 @@ class Builder_Training_Gate {
 	 * Whether a user must finish training before creating content in a builder.
 	 *
 	 * False when training is missing or not rolled out to the user, or the
-	 * builder has no modules.
+	 * builder has no gated modules.
 	 *
 	 * @param int    $user_id User id.
 	 * @param string $builder Builder key (post type).
@@ -60,8 +60,8 @@ class Builder_Training_Gate {
 	}
 
 	/**
-	 * The module a locked user should take next: the first unfinished module
-	 * whose required modules are complete.
+	 * The module a locked user should take next: the first unfinished gated
+	 * module whose required modules are complete.
 	 *
 	 * @param int    $user_id User id.
 	 * @param string $builder Builder key (post type).
@@ -73,7 +73,7 @@ class Builder_Training_Gate {
 			return null;
 		}
 
-		foreach ( $registry->for_builder( $builder ) as $module ) {
+		foreach ( $registry->gated_for_builder( $builder ) as $module ) {
 			if ( Training_Progress::is_complete( $user_id, (string) $module['id'] ) ) {
 				continue;
 			}
@@ -111,7 +111,7 @@ class Builder_Training_Gate {
 		$pto      = get_post_type_object( $builder );
 		$singular = $pto && ! empty( $pto->labels->singular_name ) ? strtolower( (string) $pto->labels->singular_name ) : $builder;
 		$plural   = $pto && ! empty( $pto->labels->name ) ? strtolower( (string) $pto->labels->name ) : $builder;
-		$started  = 'in_progress' === Training_Progress::get( $user_id, (string) $module['id'] )['status'];
+		$started  = Training_Progress::IN_PROGRESS === Training_Progress::module_status( Training_Progress::get( $user_id, (string) $module['id'] ) );
 
 		return array(
 			'moduleId'    => (string) $module['id'],

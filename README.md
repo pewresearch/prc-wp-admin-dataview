@@ -131,13 +131,13 @@ Narrow viewports default to list layout (WordPress `medium`, `max-width: 782px`)
 
 ## Builder training gate
 
-`Builder_Training_Gate` soft-depends on the training modules in `prc-wp-admin-tours`. The list id (the post type) is the builder key, for example `chart`. When the `training-modules` flag is on for a user and `is_builder_unlocked()` returns `false` for that builder:
+`Builder_Training_Gate` soft-depends on the training modules in `prc-wp-admin-training`. The list id (the post type) is the builder key, for example `chart`. When the `training-modules` flag is on for a user and `is_builder_unlocked()` returns `false` for that builder:
 
 - The `prc_wp_admin_dataview_hide_new_button` filter hides Add New on the builder's list.
 - The boot data gets `training: { moduleId, startUrl, label, description }`. The shell renders it in `prcWpAdminDataview.HeaderActions` as a hint and a "Start {type} training" button (`data-prc-training-cta`). The label reads "Continue" when the module is in progress. `startUrl` is `Training_Sandbox::start_url()` for the first unfinished module whose required modules are complete.
 - `post-new.php?post_type={builder}` redirects to that start URL, which opens the training sandbox. When no module can start, it returns 403.
 
-Nothing changes when `prc-wp-admin-tours` is not loaded, the flag is off, the user's role is not gated, or the builder has no modules. `training` is `null` then. Domain lists that render their own Add New button in a fill (for example quizzes) keep that button, but `post-new.php` is still guarded. Gated roles and the required module count come from the `prc-wp-admin-tours` gate filters. See [the tours architecture doc](../../docs/plugins/prc-wp-admin-tours/architecture.md#gate).
+Nothing changes when `prc-wp-admin-training` is not loaded, the flag is off, the user's role is not gated, or the builder has no `gated` modules. `training` is `null` then. Domain lists that render their own Add New button in a fill (for example quizzes) keep that button, but `post-new.php` is still guarded. Gated roles and the required module count come from the `prc-wp-admin-training` gate filters. See [the training architecture doc](../../docs/plugins/prc-wp-admin-training/architecture.md#gate).
 
 ## Register another post type
 
