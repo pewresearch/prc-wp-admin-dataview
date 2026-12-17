@@ -15,12 +15,14 @@ import {
  * PRC Dependencies
  */
 import { StatusDotBadge, STATUS_DOT_COLORS } from '@prc/components';
+import { TrainingAnchor } from '@prc/training';
 
 /**
  * Internal Dependencies
  */
 import { getEntityFields, mergeFields } from './entity-fields';
 import { usePresenceEditorsContext } from './presence-context';
+import { ANCHORS } from './training/anchors';
 import { fetchTaxonomyTerms } from './utils/fetch-taxonomy-terms';
 import { isCollectionList } from './utils/list-kind';
 import { getStatusBadgeTone } from './utils/status-badge';
@@ -192,11 +194,12 @@ function PresenceStack({ editors }) {
 		: __('No one else is editing', 'prc-wp-admin-dataview');
 
 	return (
-		<span
+		<TrainingAnchor
+			as="span"
+			id={ANCHORS.presence}
 			className={`prc-wp-admin-dataview__presence-stack${
 				hasEditors ? '' : ' is-empty'
 			}`}
-			data-prc-tour="dataviews-presence"
 			aria-label={ariaLabel}
 			title={hasEditors ? names : undefined}
 			role="img"
@@ -235,7 +238,7 @@ function PresenceStack({ editors }) {
 					)}
 				</span>
 			) : null}
-		</span>
+		</TrainingAnchor>
 	);
 }
 

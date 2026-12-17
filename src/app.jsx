@@ -9,6 +9,11 @@ import { __, sprintf } from '@wordpress/i18n';
 import { filter, list } from '@wordpress/icons';
 
 /**
+ * PRC Dependencies
+ */
+import { TrainingAnchor } from '@prc/training';
+
+/**
  * Internal Dependencies
  */
 import useAppearanceView from './appearance/use-appearance-view';
@@ -18,6 +23,7 @@ import SavedFiltersShelf from './components/saved-filters/shelf';
 import useSavedFilters from './components/saved-filters/use-saved-filters';
 import TrainingCta from './components/training-cta';
 import { HeaderActionsSlot, PageExtrasSlot } from './slots';
+import { ANCHORS } from './training/anchors';
 import { syncFiltersToUrl } from './utils/filter-url-sync';
 
 function closeSavedFiltersUnlessModal(onClose) {
@@ -117,16 +123,18 @@ export default function App() {
 		<div className="prc-wp-admin-dataview">
 			<div className="prc-wp-admin-dataview__layout">
 				<div className="prc-wp-admin-dataview__main">
-					<header
+					<TrainingAnchor
+						as="header"
+						id={ANCHORS.header}
 						className="prc-wp-admin-dataview__header"
-						data-prc-tour="dataviews-header"
 					>
 						<div className="prc-wp-admin-dataview__header-grid">
 							<div className="prc-wp-admin-dataview__title-row">
 								<span className="prc-wp-admin-dataview__saved-filters-toggle-wrap">
-									<Button
+									<TrainingAnchor
+										as={Button}
+										id={ANCHORS.savedFilters}
 										className="prc-wp-admin-dataview__saved-filters-toggle"
-										data-prc-tour="dataviews-saved-filters"
 										icon={filter}
 										label={__(
 											'Saved filters',
@@ -201,7 +209,7 @@ export default function App() {
 								</div>
 							) : null}
 						</div>
-					</header>
+					</TrainingAnchor>
 					<PostsDataViews
 						postType={postType}
 						restPath={restPath}

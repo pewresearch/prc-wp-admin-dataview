@@ -4,8 +4,17 @@
 import { __ } from '@wordpress/i18n';
 
 /**
+ * Internal Dependencies
+ */
+import { ANCHORS } from './anchors';
+
+/**
  * Steps of the "Using the new lists" module. It runs the first time a user
  * opens a DataViews list.
+ *
+ * Steps on controls that `@wordpress/dataviews` renders (View options, the
+ * view config, Add filter, the filter bar) keep selectors: this plugin does
+ * not render that markup, so it cannot add anchors to it.
  */
 export const STEPS = [
 	{
@@ -15,8 +24,7 @@ export const STEPS = [
 			'This list replaced the classic table. Switch between table, grid, and list in View options.',
 			'prc-wp-admin-dataview'
 		),
-		selector:
-			'[data-prc-tour="dataviews-header"], .prc-wp-admin-dataview__header',
+		anchor: ANCHORS.header,
 		side: 'bottom',
 	},
 	{
@@ -72,8 +80,7 @@ export const STEPS = [
 			'Avatars show who is in the post now. An empty stack means no one else is editing.',
 			'prc-wp-admin-dataview'
 		),
-		selector:
-			'[data-prc-tour="dataviews-presence"], .prc-wp-admin-dataview__presence-stack',
+		anchor: ANCHORS.presence,
 		side: 'left',
 	},
 	{
@@ -83,8 +90,7 @@ export const STEPS = [
 			'Save the current filters and reuse that set later from this control.',
 			'prc-wp-admin-dataview'
 		),
-		selector:
-			'[data-prc-tour="dataviews-saved-filters"], .prc-wp-admin-dataview__saved-filters-toggle',
+		anchor: ANCHORS.savedFilters,
 		side: 'bottom',
 	},
 ];
